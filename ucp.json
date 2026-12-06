@@ -1,1 +1,123 @@
-{"capabilities":[{"description":"Calculate monthly and annual dividend income from an investment amount and an expected yearly yield %. Optional DRIP, growth, contributions and tax estimate.","example":{"expected":{"annual":500.0,"monthly":41.67},"frequency":"monthly","investment":10000,"yield_pct":5},"id":"calculate_dividend_income","inputs":["investment","yield_pct","frequency","drip","years","growth_pct","annual_contribution","tax_pct"],"outputs":["monthly","annual","per_payment","after_tax_monthly","after_tax_annual","ending_balance","year_by_year"],"type":"calculator"}],"description":"Monthly Dividend Income Calculator (US & Canada). Estimate monthly and annual dividend income, with DRIP, growth, contributions and a simple after-tax estimate. Estimates only, not investment or tax advice.","endpoints":{"calculate":"POST /calculate","health":"GET /health","ucp_manifest":"GET /.well-known/ucp"},"merchant":{"domain":"totalyields.com","name":"TotalYields","website":"https://totalyields.com"},"policies":{"disclaimer":"Educational estimates only, not personalised investment, financial, legal or tax advice. Distributions, prices, yields and tax rules can change.","refunds":"Estimates only. No refund for a calculation that was delivered correctly."},"pricing":{"currency":"USD","model":"free_first_100_then_per_call","note":"Launch free first — decided 2026-12-06. Free for the first 100 agent questions, then $0.05 per question after that. No payment taken during free period.","price_per_call_usd":0.05},"transports":["REST"],"ucp_version":"2026-01"}
+{
+  "ucp_version": "2026-01",
+  "description": "TotalYields + CountYield dividend calculators for AI agents, on one live link: monthly dividend income (TotalYields), weekly dividend income and dividend cut impact (CountYield). Estimates only, not investment or tax advice.",
+  "merchant": {
+    "domain": "totalyields.com",
+    "name": "TotalYields",
+    "website": "https://totalyields.com"
+  },
+  "capabilities": [
+    {
+      "description": "Calculate monthly and annual dividend income from an investment amount and an expected yearly yield %. Optional DRIP, growth, contributions and tax estimate.",
+      "example": {
+        "expected": {
+          "annual": 500.0,
+          "monthly": 41.67
+        },
+        "frequency": "monthly",
+        "investment": 10000,
+        "yield_pct": 5
+      },
+      "id": "calculate_dividend_income",
+      "inputs": [
+        "investment",
+        "yield_pct",
+        "frequency",
+        "drip",
+        "years",
+        "growth_pct",
+        "annual_contribution",
+        "tax_pct"
+      ],
+      "outputs": [
+        "monthly",
+        "annual",
+        "per_payment",
+        "after_tax_monthly",
+        "after_tax_annual",
+        "ending_balance",
+        "year_by_year"
+      ],
+      "type": "calculator"
+    },
+    {
+      "description": "Weekly dividend income from shares owned and cash paid per share per payment. Weekly, annual and average monthly income.",
+      "example": {
+        "expected": {
+          "annual": 1560.0,
+          "monthly_avg": 130.0,
+          "weekly": 30.0
+        },
+        "payment_per_share": 0.3,
+        "payments_per_week": 1,
+        "shares_owned": 100
+      },
+      "id": "calculate_weekly_dividend",
+      "inputs": [
+        "shares_owned",
+        "payment_per_share",
+        "payments_per_week"
+      ],
+      "outputs": [
+        "per_payment",
+        "weekly",
+        "annual",
+        "monthly_avg",
+        "payments_per_year"
+      ],
+      "type": "calculator"
+    },
+    {
+      "description": "Dividend cut impact: monthly income lost after a payout cut, and how many extra units (and what cost) would restore the old income.",
+      "example": {
+        "cut_pct": 25,
+        "expected": {
+          "extra_cost": 6012.0,
+          "extra_units_whole": 334,
+          "monthly_after": 150.0,
+          "monthly_shortfall": 50.0
+        },
+        "monthly_income_before": 200,
+        "share_price": 18,
+        "units_owned": 1000
+      },
+      "id": "calculate_cut_impact",
+      "inputs": [
+        "monthly_income_before",
+        "cut_pct",
+        "share_price",
+        "units_owned"
+      ],
+      "outputs": [
+        "monthly_after",
+        "monthly_shortfall",
+        "annual_shortfall",
+        "extra_units_pct",
+        "extra_units_whole",
+        "extra_cost"
+      ],
+      "type": "calculator"
+    }
+  ],
+  "endpoints": {
+    "calculate": "POST /calculate",
+    "calculate_weekly": "POST /calculate_weekly",
+    "calculate_cut": "POST /calculate_cut",
+    "health": "GET /health",
+    "ucp_manifest": "GET /.well-known/ucp"
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "first_5_at_1c_then_5c",
+    "note": "Charge from the first question \u2014 decided 2026-12-06. $0.01 each for the first 5 questions in total across all three tools, then $0.05 each after that. No payment wired up yet.",
+    "price_per_call_usd": 0.05,
+    "first_5_price_usd": 0.01
+  },
+  "policies": {
+    "disclaimer": "Educational estimates only, not personalised investment, financial, legal or tax advice. Distributions, prices, yields and tax rules can change.",
+    "refunds": "Estimates only. No refund for a calculation that was delivered correctly."
+  },
+  "transports": [
+    "REST"
+  ]
+}

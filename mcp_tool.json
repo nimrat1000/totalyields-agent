@@ -1,1 +1,283 @@
-{"description":"Estimate monthly and annual dividend income from totalyields.com logic. Give it how much is invested and the expected yearly yield %, and it returns the monthly income, yearly income, and how much arrives per payment. It can also model DRIP (reinvesting the income), yearly growth of the yield, extra money added each year, and a simple after-tax estimate. This is an estimate only, not investment or tax advice. Actual dividends can change.","examples":[{"expected_output":{"annual":500.0,"frequency":"monthly","monthly":41.67,"per_payment":41.67},"input":{"frequency":"monthly","investment":10000,"yield_pct":5},"name":"$10,000 at 5%"},{"expected_output":{"annual":500.0,"ending_balance":16288.95,"monthly":41.67,"total_income":6288.95},"input":{"drip":true,"frequency":"monthly","investment":10000,"years":10,"yield_pct":5},"name":"$10,000 at 5% with DRIP for 10 years"}],"inputSchema":{"properties":{"annual_contribution":{"default":0,"description":"Optional: extra money added at the end of each year, e.g. 1000. Default 0.","minimum":0,"type":"number"},"drip":{"default":false,"description":"True = reinvest the income (DRIP), so the balance grows. False = take the cash. Default false.","type":"boolean"},"frequency":{"default":"monthly","description":"How often dividends are paid. Used only to work out the per-payment amount.","enum":["monthly","quarterly","semi-annual","annual"],"type":"string"},"growth_pct":{"default":0,"description":"Optional: the yield grows by this % each year. Default 0.","maximum":100,"minimum":0,"type":"number"},"investment":{"description":"Total amount invested, e.g. 10000. Must be 0 to 1000000000.","maximum":1000000000,"minimum":0,"type":"number"},"tax_pct":{"default":0,"description":"Optional: estimated tax rate in % for a simple after-tax estimate. Not tax advice. Default 0.","maximum":100,"minimum":0,"type":"number"},"years":{"default":1,"description":"How many years to simulate, 1 to 50. Default 1.","maximum":50,"minimum":1,"type":"integer"},"yield_pct":{"description":"Expected dividend yield per year in %, e.g. 5 means $5 a year for every $100 invested. Must be 0 to 100.","maximum":100,"minimum":0,"type":"number"}},"required":["investment","yield_pct"],"type":"object"},"name":"calculate_dividend_income","outputSchema":{"properties":{"after_tax_annual":{"type":"number"},"after_tax_monthly":{"type":"number"},"annual":{"description":"Estimated income per year, before tax.","type":"number"},"ending_balance":{"description":"Balance at the end of the simulation.","type":"number"},"frequency":{"type":"string"},"monthly":{"description":"Estimated income per month, before tax.","type":"number"},"per_payment":{"description":"Estimated income per payment, based on frequency.","type":"number"},"total_income":{"description":"Total pre-tax income over all years.","type":"number"},"year_by_year":{"description":"One entry per year: year, starting_balance, yield_pct, annual_income, after_tax_annual_income, ending_balance.","type":"array"}},"type":"object"}}
+{
+  "name": "totalyields-agent-tool",
+  "description": "TotalYields + CountYield dividend calculators for AI agents, on one live link (https://totalyields-agent.onrender.com): monthly dividend income, weekly dividend income, and dividend cut impact. Estimates only, not investment or tax advice.",
+  "tools": [
+    {
+      "name": "calculate_dividend_income",
+      "description": "Estimate monthly and annual dividend income from totalyields.com logic. Give it how much is invested and the expected yearly yield %, and it returns the monthly income, yearly income, and how much arrives per payment. It can also model DRIP (reinvesting the income), yearly growth of the yield, extra money added each year, and a simple after-tax estimate. This is an estimate only, not investment or tax advice. Actual dividends can change.",
+      "input_schema": {
+        "properties": {
+          "annual_contribution": {
+            "default": 0,
+            "description": "Optional: extra money added at the end of each year, e.g. 1000. Default 0.",
+            "minimum": 0,
+            "type": "number"
+          },
+          "drip": {
+            "default": false,
+            "description": "True = reinvest the income (DRIP), so the balance grows. False = take the cash. Default false.",
+            "type": "boolean"
+          },
+          "frequency": {
+            "default": "monthly",
+            "description": "How often dividends are paid. Used only to work out the per-payment amount.",
+            "enum": [
+              "monthly",
+              "quarterly",
+              "semi-annual",
+              "annual"
+            ],
+            "type": "string"
+          },
+          "growth_pct": {
+            "default": 0,
+            "description": "Optional: the yield grows by this % each year. Default 0.",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "investment": {
+            "description": "Total amount invested, e.g. 10000. Must be 0 to 1000000000.",
+            "maximum": 1000000000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "tax_pct": {
+            "default": 0,
+            "description": "Optional: estimated tax rate in % for a simple after-tax estimate. Not tax advice. Default 0.",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "years": {
+            "default": 1,
+            "description": "How many years to simulate, 1 to 50. Default 1.",
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "yield_pct": {
+            "description": "Expected dividend yield per year in %, e.g. 5 means $5 a year for every $100 invested. Must be 0 to 100.",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "investment",
+          "yield_pct"
+        ],
+        "type": "object"
+      },
+      "output_schema": {
+        "properties": {
+          "after_tax_annual": {
+            "type": "number"
+          },
+          "after_tax_monthly": {
+            "type": "number"
+          },
+          "annual": {
+            "description": "Estimated income per year, before tax.",
+            "type": "number"
+          },
+          "ending_balance": {
+            "description": "Balance at the end of the simulation.",
+            "type": "number"
+          },
+          "frequency": {
+            "type": "string"
+          },
+          "monthly": {
+            "description": "Estimated income per month, before tax.",
+            "type": "number"
+          },
+          "per_payment": {
+            "description": "Estimated income per payment, based on frequency.",
+            "type": "number"
+          },
+          "total_income": {
+            "description": "Total pre-tax income over all years.",
+            "type": "number"
+          },
+          "year_by_year": {
+            "description": "One entry per year: year, starting_balance, yield_pct, annual_income, after_tax_annual_income, ending_balance.",
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "example_request": {
+        "frequency": "monthly",
+        "investment": 10000,
+        "yield_pct": 5
+      },
+      "example_response": {
+        "annual": 500.0,
+        "frequency": "monthly",
+        "monthly": 41.67,
+        "per_payment": 41.67
+      }
+    },
+    {
+      "description": "How much cash does a weekly (or twice-weekly) dividend payer give you? Give shares owned and the cash paid per share per payment, and get the weekly, annual and average monthly income.",
+      "example_request": {
+        "payment_per_share": 0.3,
+        "payments_per_week": 1,
+        "shares_owned": 100
+      },
+      "example_response": {
+        "annual": 1560.0,
+        "monthly_avg": 130.0,
+        "payments_per_week": 1,
+        "payments_per_year": 52,
+        "per_payment": 30.0,
+        "weekly": 30.0
+      },
+      "input_schema": {
+        "properties": {
+          "payment_per_share": {
+            "description": "Cash paid per unit per payment, e.g. 0.30. Must be >= 0.",
+            "type": "number"
+          },
+          "payments_per_week": {
+            "description": "1 for a weekly payer, 2 for a twice-weekly payer. Default 1.",
+            "type": "integer"
+          },
+          "shares_owned": {
+            "description": "Number of units/shares held. Must be >= 0.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "shares_owned",
+          "payment_per_share"
+        ],
+        "type": "object"
+      },
+      "name": "calculate_weekly_dividend",
+      "output_schema": {
+        "properties": {
+          "annual": {
+            "description": "Weekly x 52.",
+            "type": "number"
+          },
+          "monthly_avg": {
+            "description": "Annual / 12, average month.",
+            "type": "number"
+          },
+          "payments_per_week": {
+            "type": "integer"
+          },
+          "payments_per_year": {
+            "description": "52 for weekly, 104 for twice-weekly.",
+            "type": "integer"
+          },
+          "per_payment": {
+            "description": "Cash per payment: shares x payment per share.",
+            "type": "number"
+          },
+          "weekly": {
+            "description": "Cash per week.",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "description": "An ETF cut its payout. How much monthly income is lost, and how many extra units would it take to get the old income back? Give the monthly income before the cut and the cut %. Optionally give units owned and share price to get the extra units and their cost.",
+      "example_request": {
+        "cut_pct": 25,
+        "monthly_income_before": 200,
+        "share_price": 18,
+        "units_owned": 1000
+      },
+      "example_response": {
+        "annual_shortfall": 600.0,
+        "extra_cost": 6012.0,
+        "extra_cost_exact": 6000.0,
+        "extra_units_exact": 333.33,
+        "extra_units_pct": 33.33,
+        "extra_units_whole": 334,
+        "monthly_after": 150.0,
+        "monthly_before": 200.0,
+        "monthly_shortfall": 50.0,
+        "payment_per_unit_after": 0.15,
+        "payment_per_unit_before": 0.2
+      },
+      "input_schema": {
+        "properties": {
+          "cut_pct": {
+            "description": "Payout cut %, 0-100. 25 means the payout falls by a quarter.",
+            "type": "number"
+          },
+          "monthly_income_before": {
+            "description": "Monthly cash before the cut, e.g. 200. Must be >= 0.",
+            "type": "number"
+          },
+          "share_price": {
+            "description": "Optional. Current price per unit, > 0. Needed with units_owned to work out the extra cost.",
+            "type": "number"
+          },
+          "units_owned": {
+            "description": "Optional. Units held. Needed with share_price to work out the extra units and their cost.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "monthly_income_before",
+          "cut_pct"
+        ],
+        "type": "object"
+      },
+      "name": "calculate_cut_impact",
+      "output_schema": {
+        "properties": {
+          "annual_shortfall": {
+            "description": "Cash lost per year.",
+            "type": "number"
+          },
+          "extra_cost": {
+            "description": "Cost of the whole extra units: extra_units_whole x share_price.",
+            "type": "number"
+          },
+          "extra_cost_exact": {
+            "description": "Cost of the exact extra units.",
+            "type": "number"
+          },
+          "extra_units_exact": {
+            "description": "Exact extra units (can be a fraction). Null unless units_owned and share_price are both given.",
+            "type": "number"
+          },
+          "extra_units_pct": {
+            "description": "Extra units needed, as a % of units owned. 25% cut -> 33.33%. Null for a 100% cut (can never be restored).",
+            "type": "number"
+          },
+          "extra_units_whole": {
+            "description": "Extra units rounded up to whole units. Null unless units_owned and share_price are both given.",
+            "type": "integer"
+          },
+          "monthly_after": {
+            "description": "Monthly cash after the cut.",
+            "type": "number"
+          },
+          "monthly_before": {
+            "type": "number"
+          },
+          "monthly_shortfall": {
+            "description": "Cash lost per month.",
+            "type": "number"
+          },
+          "payment_per_unit_after": {
+            "type": "number"
+          },
+          "payment_per_unit_before": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ]
+}

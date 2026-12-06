@@ -121,3 +121,63 @@ Server was stopped after the tests. No server is left running.
 ## Result
 
 All checks passed: 9/9 unit checks, valid JSON files, and all live HTTP calls returned the expected numbers above.
+
+---
+
+## 4. Merged test — TotalYields + CountYield, one service (2026-12-06)
+
+CountYield was merged into this same service (user decision: one live link). The old TotalYields-only calculator was backed up as `calculator-totalyields-only.py`. No live site was changed; this was all tested locally.
+
+### Built-in unit checks
+
+Command:
+
+```bash
+python3 calculator.py --test
+```
+
+Actual output (last lines):
+
+```
+PASS: 10k at 5%, monthly
+PASS: 25k at 5%, monthly
+PASS: 10k at 5%, quarterly
+PASS: 10k at 5% DRIP 10y ending balance
+PASS: 10k at 5% DRIP 10y total income
+PASS: 10k at 5% DRIP 10y next-year income
+PASS: 10k at 5% no-DRIP 10y
+PASS: 10k at 5% tax 30%
+PASS: 200k at 6% = $1,000/mo
+PASS: weekly $30/wk
+PASS: twice-weekly $30/wk
+PASS: weekly zero shares
+PASS: cut $200 25%
+PASS: cut extra units pct
+PASS: cut extra units whole
+PASS: cut extra cost
+PASS: cut extra cost exact
+PASS: cut per-unit
+PASS: cut no units
+PASS: cut 0%
+PASS: reject (200, 150)
+PASS: reject (100, 0.3, 3)
+PASS: reject (-5, 0.3, 1)
+23/23 checks passed
+```
+
+### Live HTTP server test (merged)
+
+Started the merged server from `/tmp` on port 8003 (to prove `ucp.json` resolves next to the script, not the working directory), ran curl calls, then stopped it. No server is left running.
+
+- `GET /health` returned `{"service": "totalyields-agent-tool", "status": "ok", "tools": ["calculate_dividend_income", "calculate_weekly_dividend", "calculate_cut_impact"], ...}` — all three tools listed.
+- `POST /calculate {"investment": 10000, "yield_pct": 5, "frequency": "monthly"}` returned monthly 41.67, annual 500.0, per_payment 41.67.
+- `POST /calculate_weekly {"shares_owned": 100, "payment_per_share": 0.30, "payments_per_week": 1}` returned weekly 30.0, annual 1560.0, monthly_avg 130.0, payments_per_year 52.
+- `POST /calculate_cut {"monthly_income_before": 200, "cut_pct": 25, "share_price": 18, "units_owned": 1000}` returned monthly_after 150.0, monthly_shortfall 50.0, extra_units_whole 334, extra_cost 6012.0.
+- Bad inputs all returned HTTP 400: yield 150% on `/calculate`, cut 150% on `/calculate_cut`, payments_per_week 3 on `/calculate_weekly`.
+- `GET /.well-known/ucp` returned all three capabilities (`calculate_dividend_income`, `calculate_weekly_dividend`, `calculate_cut_impact`) with pricing $0.01 each for the first 5 questions in total across all three tools, then $0.05 each after that.
+
+Note: the first live-test attempt hit a leftover CountYield test server still bound to port 8003 from an earlier session (health answered as the old CountYield-only service and `/calculate` 404'd). That leftover was killed, the port was confirmed free, and the test was re-run cleanly against the merged code — the results above are from the clean re-run.
+
+### Result (merged)
+
+All checks passed: 23/23 unit checks, valid JSON files, and all live HTTP calls for all three tools returned the expected numbers above.
