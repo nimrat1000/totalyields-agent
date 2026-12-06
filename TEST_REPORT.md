@@ -1,0 +1,123 @@
+# Test report — TotalYields agent tool
+
+Date: 2026-12-06
+Location: `~/workspace/goals/totalyields-agent-tool/`
+Method: ran the code locally. Nothing was published, no external accounts were created, the live totalyields.com site was not touched.
+
+## 1. Built-in unit checks
+
+Command:
+
+```bash
+python3 calculator.py --test
+```
+
+Actual output:
+
+```
+PASS: 10k at 5%, monthly
+PASS: 25k at 5%, monthly
+PASS: 10k at 5%, quarterly
+PASS: 10k at 5% DRIP 10y ending balance
+PASS: 10k at 5% DRIP 10y total income
+PASS: 10k at 5% DRIP 10y next-year income
+PASS: 10k at 5% no-DRIP 10y
+PASS: 10k at 5% tax 30%
+PASS: 200k at 6% = $1,000/mo
+9/9 checks passed
+```
+
+What those checks mean:
+- $10,000 at 5% = $500.00/year, $41.67/month
+- $25,000 at 5% = $1,250.00/year, $104.17/month
+- $10,000 at 5%, quarterly = $125.00 per payment
+- $10,000 at 5% with DRIP for 10 years = ending balance $16,288.95, total income $6,288.95, next-year income $814.45 — matches the site's worked example ($10,000 × 1.05^10)
+- Same inputs without DRIP for 10 years = ending balance $10,000.00, total income $5,000.00
+- $10,000 at 5% with 30% tax = $350.00/year after tax, $29.17/month after tax
+- $200,000 at 6% = $1,000.00/month
+
+## 2. JSON files are valid
+
+```bash
+python3 -m json.tool mcp_tool.json > /dev/null && echo "mcp_tool.json valid JSON"
+python3 -m json.tool ucp.json > /dev/null && echo "ucp.json valid JSON"
+```
+
+Actual output:
+
+```
+mcp_tool.json valid JSON
+ucp.json valid JSON
+```
+
+## 3. Live HTTP server test
+
+Started the server locally on `http://127.0.0.1:8000`, ran curl calls, then stopped it.
+
+### Health check
+
+`GET /health` returned:
+
+```json
+{"service": "totalyields-agent-tool", "status": "ok", "tool": "calculate_dividend_income", "endpoints": {"calculate": "POST /calculate"}}
+```
+
+### $10,000 at 5%, monthly
+
+`POST /calculate {"investment": 10000, "yield_pct": 5, "frequency": "monthly"}` returned:
+
+```json
+{"monthly": 41.67, "annual": 500.0, "per_payment": 41.67, "frequency": "monthly", "payments_per_year": 12, "after_tax_monthly": 41.67, "after_tax_annual": 500.0, "after_tax_per_payment": 41.67, "ending_balance": 10000.0, "total_income": 500.0, "total_after_tax_income": 500.0, "years": 1, "drip": false, "year_by_year": [{"year": 1, "starting_balance": 10000.0, "yield_pct": 5.0, "annual_income": 500.0, "after_tax_annual_income": 500.0, "ending_balance": 10000.0}]}
+```
+
+### $25,000 at 5%, monthly
+
+`POST /calculate {"investment": 25000, "yield_pct": 5, "frequency": "monthly"}` returned:
+
+```json
+{"monthly": 104.17, "annual": 1250.0, "per_payment": 104.17, "frequency": "monthly", "payments_per_year": 12, "after_tax_monthly": 104.17, "after_tax_annual": 1250.0, "after_tax_per_payment": 104.17, "ending_balance": 25000.0, "total_income": 1250.0, "total_after_tax_income": 1250.0, "years": 1, "drip": false, "year_by_year": [{"year": 1, "starting_balance": 25000.0, "yield_pct": 5.0, "annual_income": 1250.0, "after_tax_annual_income": 1250.0, "ending_balance": 25000.0}]}
+```
+
+### DRIP for 10 years
+
+`POST /calculate {"investment": 10000, "yield_pct": 5, "frequency": "monthly", "drip": true, "years": 10}` returned:
+
+```
+ending_balance: 16288.95
+total_income: 6288.95
+monthly: 41.67 annual: 500.0
+```
+
+### Quarterly
+
+`POST /calculate {"investment": 10000, "yield_pct": 5, "frequency": "quarterly"}` returned:
+
+```
+per_payment: 125.0 annual: 500.0
+```
+
+### Tax 30%
+
+`POST /calculate {"investment": 10000, "yield_pct": 5, "tax_pct": 30}` returned:
+
+```
+after_tax_annual: 350.0 after_tax_monthly: 29.17
+```
+
+### Bad input is rejected
+
+`POST /calculate {"investment": 10000, "yield_pct": 150}` returned HTTP 400:
+
+```json
+{"error": "yield_pct must be between 0 and 100"}
+```
+
+### UCP manifest endpoint
+
+`GET /.well-known/ucp` returned the `ucp.json` contents (first 400 characters shown in the test run, starting with the `calculate_dividend_income` capability).
+
+Server was stopped after the tests. No server is left running.
+
+## Result
+
+All checks passed: 9/9 unit checks, valid JSON files, and all live HTTP calls returned the expected numbers above.

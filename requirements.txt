@@ -1,0 +1,4 @@
+# No dependencies to install.
+# calculator.py uses Python's standard library only (json, math, os, http.server).
+# This file exists only so free hosts that expect a requirements file find one.
+# Python 3.11 or newer.
